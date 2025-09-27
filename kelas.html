@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa - Dashboard Akademik</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">Akademik</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="index.html" class="nav-item">
+                            <i class="material-icons">home</i>
+                            <span>Beranda</span>
+                        </a>
+                    </li>
+                    <li class="dropdown active">
+                        <a href="index.html" class="nav-item dropdown-toggle active">
+                            <i class="material-icons">folder</i>
+                            <span>Data</span>
+                            <i class="material-icons dropdown-icon">arrow_drop_down</i>
+                        </a>
+                        <ul class="dropdown-menu" style="max-height: 200px;">
+                            <li><a href="siswa.html">Siswa</a></li>
+                            <li><a href="kelas.html" class="active">Kelas</a></li>
+                            <li><a href="jurusan.html">Jurusan</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="pengaturan.html" class="nav-item">
+                            <i class="material-icons">settings</i>
+                            <span>Pengaturan</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <span class="logo-mobile">Akademik</span>
+                </div>
+                <div class="header-right">
+                    <div class="profile">
+                        <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic" id="profilePic">
+                        <span id="userName">Ujang Kedu</span>
+                        <i class="material-icons">arrow_drop_down</i>
+                    </div>
+                </div>
+            </header>
+            
+            <section class="dashboard-section">
+                <div class="header-kelas">
+                    <h1>Data Siswa Kelas</h1>
+                    <button class="add-button" id="addStudentBtn"><i class="material-icons">add</i> Tambah Siswa</button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-button active" data-class="10 IPA 2">10 IPA 2</button>
+                    <button class="tab-button" data-class="10 IPS 1">10 IPS 1</button>
+                </div>
+
+                <div class="table-container" id="table-10-IPA-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NIS</th>
+                                <th>Nama Siswa</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-10-IPA-2">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-container" id="table-10-IPS-1" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NIS</th>
+                                <th>Nama Siswa</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-10-IPS-1">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <p>&copy; 2024 Ujang Kedu. All Rights Reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal Tambah Siswa Kelas -->
+    <div id="addClassStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Tambah Siswa</h2>
+            <form id="addClassStudentForm">
+                <input type="hidden" id="editClassIndex" name="editClassIndex">
+                <input type="hidden" id="editClassName" name="editClassName">
+                <div class="form-group">
+                    <label for="classSelectModal">Kelas:</label>
+                    <select id="classSelectModal" name="kelas:" required>
+                        <option value="">Pilih Kelas</option>
+                        <option value="10 ipa 2"> 10 ipa 2</option>
+                        <option value ="10  ips 1">10 ips 1</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="classNis">NIS:</label>
+                    <input type="text" id="classNis" name="nis" required>
+                </div>
+                <div class="form-group">
+                    <label for="classNama">Nama Siswa:</label>
+                    <input type="text" id="classNama" name="nama" required>
+                </div>
+                <div class="form-group">
+                    <label for="classJenisKelamin">Jenis Kelamin:</label>
+                    <select id="classJenisKelamin" name="jenisKelamin" required>
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Simpan</button>
+                    <button type="button" class="btn-cancel">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.querySelector('.dropdown-toggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            this.parentNode.classList.toggle('active');
+        });
+
+        // Modal functionality for class students
+        const classModal = document.getElementById('addClassStudentModal');
+        const classAddBtn = document.getElementById('addStudentBtn');
+        const classCloseBtn = document.querySelector('.close');
+        const classCancelBtn = document.querySelector('.btn-cancel');
+        const classForm = document.getElementById('addClassStudentForm');
+        const classModalTitle = classModal.querySelector('h2');
+        const classSubmitBtn = classModal.querySelector('.btn-save');
+        const classEditIndexInput = document.getElementById('editClassIndex');
+        const classEditClassNameInput = document.getElementById('editClassName');
+        const classSelectModal = document.getElementById('classSelectModal');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tableContainers = document.querySelectorAll('.table-container');
+
+        let isClassEditMode = false;
+        let currentClassEditIndex = -1;
+
+        // Load class students from localStorage
+        let classStudents = JSON.parse(localStorage.getItem('classStudents')) || {
+            '10 IPA 2': [
+                { nis: '12345678', nama: 'Dodi Kurniawan', jenisKelamin: 'Laki-laki' },
+                { nis: '12345679', nama: 'Fitri Indah Sari', jenisKelamin: 'Perempuan' },
+                { nis: '12345680', nama: 'Budi Santoso', jenisKelamin: 'Laki-laki' }
+            ],
+            '10 IPS 1': [
+                { nis: '10001', nama: 'Ahmad Fauzi', jenisKelamin: 'Laki-laki' },
+                { nis: '10002', nama: 'Siti Nurhaliza', jenisKelamin: 'Perempuan' },
+                { nis: '10003', nama: 'Rudi Hartono', jenisKelamin: 'Laki-laki' }
+            ]
+        };
+
+        // Populate class selector dynamically for modal
+        function populateClassSelect() {
+            classSelectModal.innerHTML = '<option value="">Pilih Kelas</option>';
+            Object.keys(classStudents).forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                classSelectModal.appendChild(option);
+            });
+        }
+
+        function renderClassTable() {
+            // Render for each class
+            Object.keys(classStudents).forEach(className => {
+                const tbodyId = `tbody-${className.replace(/\s+/g, '-').replace(/\./g, '')}`;
+                const tbody = document.getElementById(tbodyId);
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    const students = classStudents[className] || [];
+                    students.forEach((student, index) => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td data-label="No">${index + 1}</td>
+                            <td data-label="NIS">${student.nis}</td>
+                            <td data-label="Nama Siswa">${student.nama}</td>
+                            <td data-label="Jenis Kelamin">${student.jenisKelamin}</td>
+                            <td data-label="Aksi">
+                                <button class="action-btn edit-btn" data-class="${className}" data-index="${index}"><i class="material-icons">edit</i></button>
+                                <button class="action-btn delete-btn" data-class="${className}" data-index="${index}"><i class="material-icons">delete</i></button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                }
+            });
+            localStorage.setItem('classStudents', JSON.stringify(classStudents));
+
+            // Add event listeners for edit and delete buttons after rendering
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const className = e.target.closest('.edit-btn').getAttribute('data-class');
+                    const index = parseInt(e.target.closest('.edit-btn').getAttribute('data-index'));
+                    editClassStudent(className, index);
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const className = e.target.closest('.delete-btn').getAttribute('data-class');
+                    const index = parseInt(e.target.closest('.delete-btn').getAttribute('data-index'));
+                    deleteClassStudent(className, index);
+                });
+            });
+        }
+
+        // Tab switching
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const className = button.getAttribute('data-class');
+                tableContainers.forEach(container => {
+                    container.style.display = 'none';
+                });
+                const tableId = `table-${className.replace(/\s+/g, '-').replace(/\./g, '')}`;
+                document.getElementById(tableId).style.display = 'block';
+            });
+        });
+
+
+        function editClassStudent(className, index) {
+            isClassEditMode = true;
+            currentClassEditIndex = index;
+            const student = classStudents[className][index];
+            document.getElementById('classSelectModal').value = className;
+            document.getElementById('classNis').value = student.nis;
+            document.getElementById('classNama').value = student.nama;
+            document.getElementById('classJenisKelamin').value = student.jenisKelamin;
+            classEditIndexInput.value = index;
+            classEditClassNameInput.value = className;
+            classModalTitle.textContent = 'Edit Siswa';
+            classSubmitBtn.textContent = 'Update';
+            classModal.style.display = 'block';
+        }
+
+        // Show modal for add
+        classAddBtn.addEventListener('click', () => {
+            isClassEditMode = false;
+            currentClassEditIndex = -1;
+            classEditIndexInput.value = '';
+            classEditClassNameInput.value = '';
+            classModalTitle.textContent = 'Tambah Siswa';
+            classSubmitBtn.textContent = 'Simpan';
+            classForm.reset();
+            // Pre-select the current active tab's class
+            const activeTab = document.querySelector('.tab-button.active');
+            if (activeTab) {
+                const activeClass = activeTab.getAttribute('data-class');
+                classSelectModal.value = activeClass;
+            }
+        });
+
+        function closeClassModal() {
+            classModal.style.display = 'none';
+            isClassEditMode = false;
+            currentClassEditIndex = -1;
+            classEditIndexInput.value = '';
+            classEditClassNameInput.value = '';
+            classModalTitle.textContent = 'Tambah Siswa';
+            classSubmitBtn.textContent = 'Simpan';
+            classForm.reset();
+            classSelectModal.value = '';
+        }
+
+        classCloseBtn.addEventListener('click', closeClassModal);
+        classCancelBtn.addEventListener('click', closeClassModal);
+
+        // Form submit handler
+        classForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const selectedClass = document.getElementById('classSelectModal').value;
+            const nis = document.getElementById('classNis').value;
+            const nama = document.getElementById('classNama').value;
+            const jenisKelamin = document.getElementById('classJenisKelamin').value;
+
+            if (isClassEditMode && currentClassEditIndex >= 0) {
+                // Update existing student
+                const editClassName = document.getElementById('editClassName').value;
+                classStudents[editClassName][currentClassEditIndex] = { nis, nama, jenisKelamin };
+            } else if (selectedClass) {
+                // Add new student
+                if (!classStudents[selectedClass]) {
+                    classStudents[selectedClass] = [];
+                }
+                classStudents[selectedClass].push({ nis, nama, jenisKelamin });
+            }
+
+            renderClassTable();
+            closeClassModal();
+        });
+
+        // Delete student with confirmation
+        function deleteClassStudent(className, index) {
+            if (confirm('Apakah Anda yakin ingin menghapus siswa ini?')) {
+                classStudents[className].splice(index, 1);
+                if (classStudents[className].length === 0) {
+                    delete classStudents[className];
+                }
+                renderClassTable();
+            }
+        }
+
+        // Initial render
+        populateClassSelect();
+        renderClassTable();
+
+        // Load user settings
+        const userNameSpan = document.getElementById('userName');
+        const profilePicImg = document.getElementById('profilePic');
+        const currentUserName = localStorage.getItem('userName') || 'Ujang Kedu';
+        const currentProfilePic = localStorage.getItem('profilePic') || 'https://via.placeholder.com/40';
+        userNameSpan.textContent = currentUserName;
+        profilePicImg.src = currentProfilePic;
+    </script>
+</body>
+</html>

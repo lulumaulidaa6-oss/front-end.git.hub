@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan - Dashboard Akademik</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">Akademik</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="index.html" class="nav-item">
+                            <i class="material-icons">home</i>
+                            <span>Beranda</span>
+                        </a>
+                    </li>
+                    <li class="dropdown">
+                        <a href="index.html" class="nav-item dropdown-toggle">
+                            <i class="material-icons">folder</i>
+                            <span>Data</span>
+                            <i class="material-icons dropdown-icon">arrow_drop_down</i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="siswa.html">Siswa</a></li>
+                            <li><a href="kelas.html">Kelas</a></li>
+                            <li><a href="jurusan.html">Jurusan</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="pengaturan.html" class="nav-item active">
+                            <i class="material-icons">settings</i>
+                            <span>Pengaturan</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <span class="logo-mobile">Akademik</span>
+                </div>
+                <div class="header-right">
+                    <div class="profile">
+                        <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic">
+                        <span id="userName">Ujang Kedu</span>
+                        <i class="material-icons">arrow_drop_down</i>
+                    </div>
+                </div>
+            </header>
+            
+            <section class="dashboard-section">
+                <h1>Pengaturan</h1>
+                <p>Kelola pengaturan aplikasi dan profil Anda.</p>
+
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <h2>Profil Pengguna</h2>
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label for="userNameInput">Nama Pengguna:</label>
+                                <input type="text" id="userNameInput" name="userName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPasswordInput">Password:</label>
+                                <input type="password" id="userPasswordInput" name="userPassword" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profilePicInput">Foto Profil:</label>
+                                <input type="file" id="profilePicInput" name="profilePic" accept="image/*">
+                                <img id="profilePreview" src="https://via.placeholder.com/40" alt="Profile Preview" class="profile-pic-preview">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-save">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <p>&copy; 2024 Ujang Kedu. All Rights Reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        document.querySelector('.dropdown-toggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            this.parentNode.classList.toggle('active');
+        });
+
+        // Load user settings from localStorage
+        const userNameSpan = document.getElementById('userName');
+        const profilePicImg = document.querySelector('.profile-pic');
+        const userNameInput = document.getElementById('userNameInput');
+        const userPasswordInput = document.getElementById('userPasswordInput');
+        const profilePicInput = document.getElementById('profilePicInput');
+        const profilePreview = document.getElementById('profilePreview');
+        const settingsForm = document.getElementById('settingsForm');
+
+        // Load current settings
+        const currentUserName = localStorage.getItem('userName') || 'Ujang Kedu';
+        const currentUserPassword = localStorage.getItem('userPassword') || '';
+        const currentProfilePic = localStorage.getItem('profilePic') || 'https://via.placeholder.com/40';
+        userNameSpan.textContent = currentUserName;
+        profilePicImg.src = currentProfilePic;
+        profilePreview.src = currentProfilePic;
+        userNameInput.value = currentUserName;
+        userPasswordInput.value = currentUserPassword;
+
+        // Handle file input for profile picture preview
+        profilePicInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    profilePreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form submit handler
+        settingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newUserName = userNameInput.value.trim();
+            const newUserPassword = userPasswordInput.value;
+            let newProfilePic = localStorage.getItem('profilePic') || 'https://via.placeholder.com/40';
+
+            if (profilePicInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    newProfilePic = e.target.result;
+                    localStorage.setItem('profilePic', newProfilePic);
+                    profilePicImg.src = newProfilePic;
+                    saveSettings(newUserName, newUserPassword);
+                };
+                reader.readAsDataURL(profilePicInput.files[0]);
+            } else {
+                saveSettings(newUserName, newUserPassword);
+            }
+
+            function saveSettings(name, password) {
+                if (name && password) {
+                    localStorage.setItem('userName', name);
+                    localStorage.setItem('userPassword', password);
+                    userNameSpan.textContent = name;
+                    alert('Pengaturan berhasil disimpan!');
+                } else {
+                    alert('Nama pengguna dan password harus diisi!');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
